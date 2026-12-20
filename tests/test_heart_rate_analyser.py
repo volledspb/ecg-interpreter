@@ -1,6 +1,11 @@
 import pytest
 
-from ecg_interpreter.ecg.heart_rate_analyser import analyze_heart_rate
+from ecg_interpreter.ecg.heart_rate_analyser import (
+    analyze_heart_rate,
+    average_heart_rate,
+    heart_rate_range,
+)
+from ecg_interpreter.models.ecg_data import ECGData
 from ecg_interpreter.models.interpretation import Diagnosis
 
 
@@ -49,3 +54,71 @@ def test_analyze_heart_rate_rejects_invalid_values(
 ) -> None:
     with pytest.raises(ValueError, match=message):
         analyze_heart_rate(heart_rate)
+
+
+@pytest.mark.parametrize(
+    ("heart_rates", "expected_average"),
+    [
+        pytest.param([75], 75, id="single-reading"),
+        pytest.param([80, 80, 80], 80, id="identical-readings"),
+        pytest.param([90, 60, 60], 70, id="duplicates-count-separately"),
+        pytest.param([72.1, 73.2], 72.65, id="fractional-average"),
+        pytest.param([0, 300], 150, id="minimum-and-maximum"),
+    ],
+)
+def test_average_heart_rate_returns_arithmetic_mean(
+    make_dataset, heart_rates: list[float], expected_average: float
+) -> None:
+    dataset = make_dataset(heart_rates)
+
+    average = average_heart_rate(dataset)
+
+    assert average == pytest.approx(expected_average), (
+        f"Для измерений {heart_rates} ожидалась средняя ЧСС {expected_average}, "
+        f"получено {average}"
+    )
+
+
+@pytest.mark.parametrize("dataset", [[], None], ids=["empty", "missing"])
+def test_average_heart_rate_rejects_empty_or_missing_dataset(
+    dataset: list[ECGData] | None,
+) -> None:
+    with pytest.raises(ValueError, match="Список измерений не может быть пустым"):
+        average_heart_rate(dataset)
+
+
+@pytest.mark.parametrize(
+    ("heart_rates", "expected_range"),
+    [
+        pytest.param([75], (75, 75), id="single-reading"),
+        pytest.param([80, 80, 80], (80, 80), id="identical-readings"),
+        pytest.param([75, 120, 55, 90], (55, 120), id="unsorted-readings"),
+        pytest.param([100.1, 59.9, 100.1], (59.9, 100.1), id="fractional-readings"),
+        pytest.param([300, 0], (0, 300), id="minimum-and-maximum"),
+    ],
+)
+def test_heart_rate_range_returns_minimum_and_maximum(
+    make_dataset, heart_rates: list[float], expected_range: tuple[float, float]
+) -> None:
+    dataset = make_dataset(heart_rates)
+
+    result = heart_rate_range(dataset)
+
+    assert result == pytest.approx(expected_range), (
+        f"Для измерений {heart_rates} ожидался диапазон ЧСС {expected_range}, "
+        f"получено {result}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("dataset", "error", "message"),
+    [
+        pytest.param([], ValueError, "empty", id="empty"),
+        pytest.param(None, TypeError, "not iterable", id="missing"),
+    ],
+)
+def test_heart_rate_range_rejects_empty_or_missing_dataset(
+    dataset: list[ECGData] | None, error: type[Exception], message: str
+) -> None:
+    with pytest.raises(error, match=message):
+        heart_rate_range(dataset)
