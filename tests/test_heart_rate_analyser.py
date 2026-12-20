@@ -1,3 +1,4 @@
+import allure
 import pytest
 
 from ecg_interpreter.ecg.heart_rate_analyser import (
@@ -9,6 +10,9 @@ from ecg_interpreter.models.ecg_data import ECGData
 from ecg_interpreter.models.interpretation import Diagnosis
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Классификация ЧСС")
+@allure.title("ЧСС {heart_rate} уд/мин: ожидается {expected_diagnosis.name}")
 @pytest.mark.parametrize(
     ("heart_rate", "expected_diagnosis"),
     [
@@ -38,6 +42,9 @@ def test_analyze_heart_rate_returns_expected_diagnosis(
     )
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Классификация ЧСС")
+@allure.title("Некорректная ЧСС {heart_rate} вызывает ValueError")
 @pytest.mark.parametrize(
     ("heart_rate", "message"),
     [
@@ -56,6 +63,9 @@ def test_analyze_heart_rate_rejects_invalid_values(
         analyze_heart_rate(heart_rate)
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Средняя ЧСС")
+@allure.title("Средняя ЧСС для {heart_rates} равна {expected_average} уд/мин")
 @pytest.mark.parametrize(
     ("heart_rates", "expected_average"),
     [
@@ -79,6 +89,9 @@ def test_average_heart_rate_returns_arithmetic_mean(
     )
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Средняя ЧСС")
+@allure.title("Расчёт средней ЧСС для {dataset} вызывает ValueError")
 @pytest.mark.parametrize("dataset", [[], None], ids=["empty", "missing"])
 def test_average_heart_rate_rejects_empty_or_missing_dataset(
     dataset: list[ECGData] | None,
@@ -87,6 +100,9 @@ def test_average_heart_rate_rejects_empty_or_missing_dataset(
         average_heart_rate(dataset)
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Диапазон ЧСС")
+@allure.title("Минимум и максимум ЧСС для {heart_rates}: {expected_range}")
 @pytest.mark.parametrize(
     ("heart_rates", "expected_range"),
     [
@@ -110,6 +126,9 @@ def test_heart_rate_range_returns_minimum_and_maximum(
     )
 
 
+@allure.feature("Анализ ЧСС")
+@allure.story("Диапазон ЧСС")
+@allure.title("Расчёт диапазона ЧСС для {dataset} вызывает {error.__name__}")
 @pytest.mark.parametrize(
     ("dataset", "error", "message"),
     [

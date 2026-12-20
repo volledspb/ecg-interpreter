@@ -1,3 +1,4 @@
+import allure
 import pytest
 
 from ecg_interpreter.ecg.interpreter import interpret_ecg
@@ -5,6 +6,9 @@ from ecg_interpreter.models.ecg_data import Rhythm, STSegment
 from ecg_interpreter.models.interpretation import Diagnosis, Interpretation, Urgency
 
 
+@allure.feature("Интерпретация ЭКГ")
+@allure.story("Диагноз и срочность")
+@allure.title("Диагноз {diagnosis.name}: ожидаемая срочность {urgency.name}")
 @pytest.mark.parametrize(
     ("reading_fixture", "diagnosis", "urgency"),
     [
@@ -42,6 +46,9 @@ def test_interpret_ecg_returns_diagnosis_and_urgency(
     )
 
 
+@allure.feature("Интерпретация ЭКГ")
+@allure.story("Граничные значения ЧСС")
+@allure.title("ЧСС {heart_rate} уд/мин: диагноз {diagnosis.name}, срочность {urgency.name}")
 @pytest.mark.parametrize(
     ("heart_rate", "diagnosis", "urgency"),
     [
@@ -66,6 +73,9 @@ def test_interpret_ecg_at_heart_rate_boundaries(
     )
 
 
+@allure.feature("Интерпретация ЭКГ")
+@allure.story("Приоритет диагностических правил")
+@allure.title("При сочетании признаков приоритет имеет {expected.diagnosis.name}")
 @pytest.mark.parametrize(
     ("signs", "expected"),
     [
@@ -108,11 +118,17 @@ def test_interpret_ecg_applies_highest_priority_rule(
     )
 
 
+@allure.feature("Интерпретация ЭКГ")
+@allure.story("Проверка входных данных")
+@allure.title("Интерпретация без данных ЭКГ вызывает ValueError")
 def test_interpret_ecg_rejects_missing_reading() -> None:
     with pytest.raises(ValueError, match="Данные ЭКГ не могут быть пустыми"):
         interpret_ecg(None)
 
 
+@allure.feature("Интерпретация ЭКГ")
+@allure.story("Проверка входных данных")
+@allure.title("Интерпретация ЭКГ с ЧСС {heart_rate} уд/мин вызывает ValueError")
 @pytest.mark.parametrize(
     ("heart_rate", "message"),
     [
