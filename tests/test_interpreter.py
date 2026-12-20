@@ -106,3 +106,24 @@ def test_interpret_ecg_applies_highest_priority_rule(
     assert result == expected, (
         f"Нарушен приоритет правил для {signs}: ожидалось {expected}, получено {result}"
     )
+
+
+def test_interpret_ecg_rejects_missing_reading() -> None:
+    with pytest.raises(ValueError, match="Данные ЭКГ не могут быть пустыми"):
+        interpret_ecg(None)
+
+
+@pytest.mark.parametrize(
+    ("heart_rate", "message"),
+    [
+        pytest.param(-0.1, "не может быть отрицательным", id="below-minimum"),
+        pytest.param(300.1, "физиологически невозможно", id="above-maximum"),
+    ],
+)
+def test_interpret_ecg_rejects_out_of_range_heart_rate(
+    make_reading, heart_rate: float, message: str
+) -> None:
+    reading = make_reading(heart_rate=heart_rate)
+
+    with pytest.raises(ValueError, match=message):
+        interpret_ecg(reading)

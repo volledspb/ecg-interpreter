@@ -31,3 +31,21 @@ def test_analyze_heart_rate_returns_expected_diagnosis(
         f"При ЧСС {heart_rate} ожидался диагноз {expected_diagnosis}, "
         f"получен {diagnosis}"
     )
+
+
+@pytest.mark.parametrize(
+    ("heart_rate", "message"),
+    [
+        pytest.param(None, "Значение ЧСС не может быть пустыми", id="missing"),
+        pytest.param(-0.1, "не может быть отрицательным", id="below-minimum"),
+        pytest.param(300.1, "физиологически невозможно", id="above-maximum"),
+        pytest.param(float("nan"), "должно быть конечным числом", id="nan"),
+        pytest.param(float("inf"), "физиологически невозможно", id="positive-infinity"),
+        pytest.param(float("-inf"), "не может быть отрицательным", id="negative-infinity"),
+    ],
+)
+def test_analyze_heart_rate_rejects_invalid_values(
+    heart_rate: float | None, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        analyze_heart_rate(heart_rate)
